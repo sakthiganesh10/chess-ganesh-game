@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="chess2.css">
+</head>
+ <body>
+ <div class="board"></div>
+   <script>
+    const board = document.querySelector('.board');
+
+    // 1️⃣ Create squares
+    for (let i = 0; i < 64; i++) {
+      const square = document.createElement("div");
+      square.className = (Math.floor(i / 8) + i) % 2 === 0 ? "square light" : "square dark";
+      board.appendChild(square);
+    }
+
+    // 2️⃣ Initial pieces
+    const pieces = [
+      "♜","♞","♝","♛","♚","♝","♞","♜",
+      "♟","♟","♟","♟","♟","♟","♟","♟",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "","","","","","","","",
+      "♙","♙","♙","♙","♙","♙","♙","♙",
+      "♖","♘","♗","♕","♔","♗","♘","♖"
+    ];
+
+    const squares = document.querySelectorAll(".square");
+    squares.forEach((sq, i) => sq.innerHTML = `<span class="piece">${pieces[i]}</span>`);
+
+    // 3️⃣ Track selected piece & turn
+    let selectedSquare = null;
+    let selectedIndex = null;
+    let turn = "white";
+
+    // 4️⃣ Correct getColor
+    function getColor(piece) {
+      if (!piece) return null;
+      const whitePieces = ["♙","♖","♘","♗","♕","♔"];
+      return whitePieces.includes(piece) ? "white" : "black";
+    }
+
+    // 5️⃣ Simplified legal moves
+    function getLegalMoves(piece, index) {
+      const moves = [];
+      const row = Math.floor(index / 8);
+      const col = index % 8;
+      const color = getColor(piece);
+
+      // Pawn
+      if (piece === "♙" || piece === "♟") {
+        let dir = color === "white" ? -1 : 1;
+        let forward = index + dir * 8;
+        if (squares[forward] && squares[forward].innerText === "") {
+          moves.push(forward);
+          if ((color === "white" && row === 6) || (color === "black" && row === 1)) {
+            let doubleForward = index + dir * 16;
+            if (squares[doubleForward].innerText === "") moves.push(doubleForward);
+          }
+        }
+        [-1,1].forEach(dc => {
+          let c = col + dc;
+          if (c >= 0 && c < 8) {
+            let diag = forward + dc;
+            if (squares[diag] && squares[diag].innerText !== "" && getColor(squares[diag].innerText) !== color) {
+              moves.push(diag);
+            }
+          }
+        });
+      }
+
+      // Rook
+      if (piece === "♖" || piece === "♜") {
+        const directions = [-1,1,-8,8];
+        directions.forEach(d => {
+          let n = index;
+          while (true) {
+            let r = Math.floor(n / 8);
+            n += d;
+            if (n < 0 || n >= 64) break;
+            let nr = Math.floor(n / 8);
+            if ((d === -1 || d === 1) && nr !== r) break;
+            if (squares[n].innerText === "") moves.push(n);
+            else {
+              if (getColor(squares[n].innerText) !== color) moves.push(n);
+              break;
+            }
+          }
+        });
+      }
+
+      // Knight
+      if (piece === "♘" || piece === "♞") {
+        const knightMoves = [-17,-15,-10,-6,6,10,15,17];
+        knightMoves.forEach(m => {
+          let n = index + m;
+          if (n >=0 && n < 64) {
+            let r1 = Math.floor(index/8), c1 = index%8;
+            let r2 = Math.floor(n/8), c2 = n%8;
+            if (Math.abs(r1-r2)+Math.abs(c1-c2) ===3){
+              if (squares[n].innerText === "" || getColor(squares[n].innerText) !== color) moves.push(n);
+            }
+          }
+        });
+      } 
+      //bishop moves
+      if (piece === "♗" || piece === "♝") {
+  const directions = [-9,-7,7,9]; // diagonals
+  directions.forEach(d => {
+    let n = index;
+    while (true) {
+      let r = Math.floor(n / 8);
+      let c = n % 8;
+      n += d;
+      if (n < 0 || n >= 64) break;
+      let nr = Math.floor(n / 8);
+      let nc = n % 8;
+      // diagonal wrap check
+      if (Math.abs(nr - r) !== Math.abs(nc - c)) break;
+      if (squares[n].innerText === "") moves.push(n);
+      else {
+        if (getColor(squares[n].innerText) !== color) moves.push(n);
+        break;
+      }
+    }
+  });
+}
+
+       // 5e️⃣ Queen = rook + bishop
+      if(piece==="♕"||piece==="♛"){
+        moves.push(...getLegalMoves(color==="white"?"♖":"♜",index)); // rook moves
+        moves.push(...getLegalMoves(color==="white"?"♗":"♝",index)); // bishop moves
+      }
+
+      // 5f️⃣ King = 1 step in all directions
+      if(piece==="♔"||piece==="♚"){
+        const kingMoves = [-9,-8,-7,-1,1,7,8,9];
+        kingMoves.forEach(m=>{
+          let n=index+m;
+          if(n>=0 && n<64){
+            let r1=Math.floor(index/8),c1=index%8;
+            let r2=Math.floor(n/8),c2=n%8;
+            if(Math.abs(r1-r2)<=1 && Math.abs(c1-c2)<=1){
+              if(squares[n].innerText==="" || getColor(squares[n].innerText)!==color) moves.push(n);
+            }
+          }
+        });
+         }
+         // CASTLING MOVES
+if (piece === "♔") {
+    // white king side (60 → 62)
+    if (squares[61].innerText === "" && squares[62].innerText === "" && squares[63].innerText === "♖") {
+        moves.push(62);
+    }
+    // white queen side (60 → 58)
+    if (squares[59].innerText === "" && squares[58].innerText === "" && squares[57].innerText === "" && squares[56].innerText === "♖") {
+        moves.push(58);
+    }
+}
+
+if (piece === "♚") {
+    // black king side (4 → 6)
+    if (squares[5].innerText === "" && squares[6].innerText === "" && squares[7].innerText === "♜") {
+        moves.push(6);
+    }
+    // black queen side (4 → 2)
+    if (squares[3].innerText === "" && squares[2].innerText === "" && squares[1].innerText === "" && squares[0].innerText === "♜") {
+        moves.push(2);
+    }
+}
+
+
+      // Add bishop, queen, king later for checkmate
+
+      return moves;
+    }
+
+    // 6️⃣ Click listener with proper turn & highlight
+     function findKing(color){
+      for(let i=0;i<64;i++){
+        if((color==="white" && squares[i].innerText==="♔") || 
+           (color==="black" && squares[i].innerText==="♚")){
+          return i;
+        }
+      }
+      return null;
+    }
+
+
+    function isKingInCheck(color){
+      const kingIdx = findKing(color);
+      if(kingIdx===null) return false;
+      const opponent = color==="white"?"black":"white";
+      for(let i=0;i<64;i++){
+        const piece = squares[i].innerText;
+        if(getColor(piece)===opponent){
+          const moves = getLegalMoves(piece,i);
+          if(moves.includes(kingIdx)) return true;
+        }
+      }
+      return false;
+    }
+
+    squares.forEach((sq,i)=>{
+      sq.addEventListener("click",()=>{
+        const piece = sq.innerText;
+        const pieceColor = getColor(piece);
+
+        // Select piece of current turn
+        if(piece!=="" && pieceColor===turn){
+          if(selectedSquare){
+            squares.forEach(s=>s.classList.remove("highlight"));
+            selectedSquare.classList.remove("selected");
+          }
+          selectedSquare = sq;
+          selectedIndex = i;
+          sq.classList.add("selected");
+          const legalMoves = getLegalMoves(piece,i);
+          legalMoves.forEach(idx=>squares[idx].classList.add("highlight"));
+          return;
+        }
+
+        // Move piece
+        if(selectedSquare && sq.classList.contains("highlight")){
+          const oldFrom = selectedSquare.innerHTML;
+          const oldTo = sq.innerHTML;
+
+          sq.innerHTML = selectedSquare.innerHTML;
+          selectedSquare.innerHTML = "";
+
+              // 🔵 CASTLING CHECK & MOVE
+
+const movingPiece = sq.innerText;
+const from = selectedIndex;
+const to = i;
+
+// CORRECT CASTLING EXECUTION
+if (movingPiece === "♔" && from === 60 && to === 62) {
+    squares[63].innerHTML = "";
+    squares[61].innerHTML = "♖";
+}
+if (movingPiece === "♔" && from === 60 && to === 58) {
+    squares[56].innerHTML = "";
+    squares[59].innerHTML = "♖";
+}
+if (movingPiece === "♚" && from === 4 && to === 6) {
+    squares[7].innerHTML = "";
+    squares[5].innerHTML = "♜";
+}
+if (movingPiece === "♚" && from === 4 && to === 2) {
+    squares[0].innerHTML = "";
+    squares[3].innerHTML = "♜";
+}
+
+
+
+// 🔵 PAWN PROMOTION (NO ALERT — NAV BAR STYLE OPTIONS)
+function promotePawn(index, color) {
+    const box = document.createElement("div");
+    box.className = "promo-box";
+    box.innerHTML = `
+      <button data="Q">♕</button>
+      <button data="R">♖</button>
+      <button data="B">♗</button>
+      <button data="N">♘</button>
+    `;
+    document.body.appendChild(box);
+
+    box.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+            const choice = btn.getAttribute("data");
+
+            const whiteMap = { Q:"♕", R:"♖", B:"♗", N:"♘" };
+            const blackMap = { Q:"♛", R:"♜", B:"♝", N:"♞" };
+
+            squares[index].innerText = color==="white"
+              ? whiteMap[choice]
+              : blackMap[choice];
+
+            box.remove();
+        };
+    });
+}
+
+
+
+
+// White promotion
+for (let x = 0; x < 8; x++) {
+  if (squares[x].innerText === "♙")
+    promotePawn(x, "white");
+}
+
+// Black promotion
+for (let x = 56; x < 64; x++) {
+  if (squares[x].innerText === "♟")
+    promotePawn(x, "black");
+}
+
+
+
+
+          // Check king safety
+          if(isKingInCheck(turn)){
+            // undo move
+            selectedSquare.innerHTML = oldFrom;
+            sq.innerHTML = oldTo;
+            alert("Cannot move, your king will be in check!");
+          } else {
+            // Switch turn
+            turn = turn==="white"?"black":"white";
+          }
+
+          // Highlight cleanup
+          squares.forEach(s=>s.classList.remove("highlight"));
+          if(selectedSquare) selectedSquare.classList.remove("selected");
+          selectedSquare = null;
+          selectedIndex = null;
+
+          
+
+       
+
+          // Red border for king in check
+          squares.forEach(s=>s.classList.remove("king-check"));
+          if(isKingInCheck(turn)){
+            const kIdx = findKing(turn);
+            if(kIdx!==null) squares[kIdx].classList.add("king-check");
+
+            if(isKingInCheck(turn) && !hasAnyLegalMove(turn)){
+            alert(`${turn === "white" ? "White" : "Black"} is checkmated! Game Over`);
+            setTimeout(() => location.reload(), 5000); // restart board after 5s
+}
+
+          }
+        }
+      });
+    });
+    
+    function hasAnyLegalMove(color) {
+  for (let i = 0; i < 64; i++) {
+    const piece = squares[i].innerText;
+    if (getColor(piece) === color) {
+      const moves = getLegalMoves(piece, i);
+      for (let m of moves) {
+        // simulate move
+        const oldFrom = squares[i].innerHTML;
+        const oldTo = squares[m].innerHTML;
+        squares[m].innerHTML = squares[i].innerHTML;
+        squares[i].innerHTML = "";
+        const safe = !isKingInCheck(color);
+        // undo move
+        squares[i].innerHTML = oldFrom;
+        squares[m].innerHTML = oldTo;
+        if (safe) return true; // there is at least 1 safe move
+      }
+    }
+  }
+  return false; // no moves save the king
+} 
+
+
+
+
+
+
+    
+    
+  </script>
+</body>
+</html>

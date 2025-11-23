@@ -1,0 +1,257 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body{
+    width: 100vw;
+    height: 100vh;
+    background: url(chess.3.jpg);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    background-size: cover;
+    background-position-y: 90%;
+ 
+}
+.board{
+    width: 480px;
+    height: 480px;
+    background-color: white;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    border: 4px solid #8f6303;
+    position: relative;
+    left: 51.5%;
+    top: 6%;
+
+    
+
+}
+
+.light{
+    background: #eeeeeeb8;
+}
+.dark{
+    background: rgba(146, 107, 1, 0.63);
+    border: 2px solid rgb(222, 222, 219) ;
+}
+.dark:hover{
+    transform: scale(0.9);
+}
+.piece{
+    font-size:40px;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+}
+.selected {
+    outline: 1px solid rgb(249, 249, 247);
+}
+.square {
+    position: relative; /* highlight dots relative to square */
+    display: flex;
+    font-size: 40px;
+    align-items: center;
+    justify-content: center;
+}
+.square.highlight::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(36, 30, 7, 0.575);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.king-check { 
+    border: 3px solid red; 
+}
+
+ .promo-box {
+  position: absolute;
+  display: flex;
+  gap: 5px;
+  background: #fdfdfde6;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 999;
+  left: 89.3%;
+  top: 45%;
+  height: 250px;
+  width: 60px;
+   border: 2px solid #333;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+  
+
+}
+button{
+    background-color: rgba(0, 255, 255, 0);
+    width: 50px;
+    border: 0px;
+    height: 50px;
+    font-size: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+button:hover{
+    background-color:#04152f89;
+    
+}
+/*1024 laptop screen */
+@media (max-width: 1024px) {
+    .board {
+        transform: scale(0.9);
+        left: 50%;
+        top: 5%;
+    }
+
+    .promo-box {
+        transform: scale(0.9);
+    }
+}
+
+/* 🔵 768px – Tablets */
+@media (max-width: 768px) {
+    .board {
+        transform: scale(0.8);
+        left: 15.5%;
+        top: 20%;
+        width:550px;
+        height:550px;
+    }
+
+    .promo-box {
+        left: 80%;
+        top: 48%;
+        height: 220px;
+    }
+}
+
+/* 🔵 600px – Large Phones */
+@media (max-width: 600px) {
+    .board {
+        width: 90vw;
+        height: 90vw;
+        transform: translateX(-50%);
+        left: 50%;
+        top: 8%;
+    }
+
+    .promo-box {
+        width: 55px;
+        height: 200px;
+        left: 80%;
+        top: 35%;
+    }
+
+    button {
+        width: 45px;
+        height: 45px;
+        font-size: 35px;
+    }
+}
+
+/* 🔵 480px – Normal Phones */
+@media (max-width: 480px) {
+    .board {
+        width: 95vw;
+        height: 95vw;
+        left: 50%;
+        top: 10%;
+    }
+
+    .promo-box {
+        width: 50px;
+        height: 180px;
+        left: 78%;
+    }
+
+    button {
+        width: 42px;
+        height: 42px;
+        font-size: 30px;
+    }
+}
+/*412px-phones screen*/
+@media(max-width:412px){
+    .board{
+        width: 90vw;
+        height: 50vh;
+        left: 48.9%;
+        top: 20%;
+    }
+    .promo-box {
+        width: 45px;
+        height: 190px;
+        left: 75%;
+        top: 69%;
+    }
+}
+
+
+/* 🔵 360px – Small Phones */
+@media (max-width: 360px) {
+    .board {
+        width: 95vw;
+        height: 98vw;
+        top: 13%;
+    }
+
+    .promo-box {
+        width: 180px;
+        height: 50px;
+        left: 25%;
+        top:2%;
+        display: flex;
+        flex-direction: row;
+    }
+    .square{
+        width: 11.5vw;
+        height: 11.5vw;
+    }
+
+    button {
+        width: 38px;
+        height: 38px;
+        font-size: 28px;
+    }
+}
+/*316px-phones screen*/
+@media(max-width:316px){
+    .board{
+        width: 100vw;
+        height: 80vh;
+        left: 49.9%;
+        top: 5%;
+    }
+    .square{
+        width: 11.5vw;
+        height: 9.5vh;
+        
+    }
+    .promo-box {
+        width: 45px;
+        height: 190px;
+        left: 75%;
+        top: 59%;
+    }
+}
+
+
+
+
+
+
+
+
